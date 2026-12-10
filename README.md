@@ -279,3 +279,13 @@ El contexto de este README se basa en los siguientes documentos del repositorio:
 - [Descripción general y evaluación](docs/overview.md).
 - [Descripción de datos](docs/datos.md).
 - [Resumen de reglas](docs/reglas.md).
+
+### Presentación del proyecto
+
+El sitio estático comienza en [docs/index.html](docs/index.html). El
+[workflow de GitHub Pages](.github/workflows/pages.yml) publica la página,
+sus estilos, su JavaScript y los recursos de `docs/media/` cuando cambian
+en `main`. También se puede ejecutar manualmente desde **Actions**.
+
+Para habilitar este despliegue, selecciona **GitHub Actions** como fuente en
+**Settings → Pages → Build and deployment**.
