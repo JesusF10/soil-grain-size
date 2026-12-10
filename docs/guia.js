@@ -27,7 +27,7 @@ function earthMoverDistance(curve) {
   return total;
 }
 
-function drawCurve(curve, x, y, color, dash) {
+function drawCurve(context, curve, x, y, color, dash = []) {
   context.beginPath();
   context.strokeStyle = color;
   context.lineWidth = 2;
@@ -42,16 +42,7 @@ function drawCurve(curve, x, y, color, dash) {
   context.setLineDash([]);
 }
 
-function drawChart() {
-  const selected = options.querySelector("input:checked");
-  const curve = predictions[selected.value];
-  const result = formatScore.format(earthMoverDistance(curve));
-  if (score.value !== `EMD ${result}`) score.value = `EMD ${result}`;
-  canvas.setAttribute(
-    "aria-label",
-    `Curvas acumuladas por diámetro. ${selected.nextElementSibling.textContent}, EMD ${result}. Las áreas sombreadas representan el error por intervalo.`,
-  );
-
+function drawAxes(canvas, context, diameterTicks, percentTicks) {
   const { width, height } = canvas.getBoundingClientRect();
   const scale = window.devicePixelRatio || 1;
   canvas.width = Math.round(width * scale);
@@ -72,7 +63,7 @@ function drawChart() {
   context.textAlign = "left";
   context.fillText("Masa acumulada (%)", left, 14);
   context.textAlign = "right";
-  for (const tick of [0, 25, 50, 75, 100]) {
+  for (const tick of percentTicks) {
     const position = y(tick);
     context.strokeStyle = color("--line");
     context.beginPath();
@@ -82,10 +73,23 @@ function drawChart() {
     context.fillText(String(tick), left - 7, position + 4);
   }
   context.textAlign = "center";
-  for (const index of [0, 2, 4, 6, 8, 10]) {
+  for (const index of diameterTicks) {
     context.fillText(String(diameters[index]), x(diameters[index]), bottom + 15);
   }
   context.fillText("Diámetro (mm, escala logarítmica)", (left + right) / 2, height - 6);
+  return { x, y };
+}
+
+function drawChart() {
+  const selected = options.querySelector("input:checked");
+  const curve = predictions[selected.value];
+  const result = formatScore.format(earthMoverDistance(curve));
+  if (score.value !== `EMD ${result}`) score.value = `EMD ${result}`;
+  canvas.setAttribute(
+    "aria-label",
+    `Curvas acumuladas por diámetro. ${selected.nextElementSibling.textContent}, EMD ${result}. Las áreas sombreadas representan el error por intervalo.`,
+  );
+  const { x, y } = drawAxes(canvas, context, [0, 2, 4, 6, 8, 10], [0, 25, 50, 75, 100]);
 
   context.fillStyle = color("--plot-fill");
   for (let index = 0; index < diameters.length - 1; index++) {
@@ -99,8 +103,24 @@ function drawChart() {
       Math.abs(realY - predictedY),
     );
   }
-  drawCurve(observed, x, y, color("--ink"), []);
-  drawCurve(curve, x, y, color("--accent"), [5, 3]);
+  drawCurve(context, observed, x, y, color("--ink"));
+  drawCurve(context, curve, x, y, color("--accent"), [5, 3]);
+}
+
+const exampleCanvas = document.querySelector("#curva-del-ejemplo");
+const exampleContext = exampleCanvas.getContext("2d");
+const exampleRow = document.querySelector("#fila-del-ejemplo");
+
+if (exampleContext) {
+  const curve = exampleRow.textContent.trim().split("\n")[1].split(",").slice(1).map(Number);
+  const drawExample = () => {
+    const { x, y } = drawAxes(exampleCanvas, exampleContext, [0, 4, 6, 10], [0, 50, 100]);
+    drawCurve(exampleContext, curve, x, y, color("--accent"));
+  };
+  exampleCanvas.hidden = false;
+  new ResizeObserver(drawExample).observe(exampleCanvas);
+  document.fonts.ready.then(drawExample);
+  drawExample();
 }
 
 if (context) {
@@ -178,7 +198,7 @@ new ResizeObserver(scheduleNavigation).observe(document.querySelector("main"));
 window.addEventListener("scroll", scheduleNavigation, { passive: true });
 scheduleNavigation();
 
-for (const block of document.querySelectorAll(".module-details pre")) {
+for (const block of document.querySelectorAll(".module-details pre, .example-output pre")) {
   const code = block.querySelector("code");
   const container = document.createElement("div");
   const toolbar = document.createElement("div");

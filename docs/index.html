@@ -283,6 +283,49 @@
           </div>
         </div>
       </article>
+      <section class="delivery-example" id="ejemplo-entrega" aria-labelledby="ejemplo-entrega-titulo">
+        <div class="section-heading">
+          <p class="section-label">Ejemplo ilustrativo</p>
+          <h3 id="ejemplo-entrega-titulo">De tres fotos a una fila de <code>submission.csv</code></h3>
+          <p>Usamos un suelo ficticio para mostrar cómo la libreta 04 pasa de las fotografías a una predicción con el formato de Kaggle.</p>
+        </div>
+        <ol class="example-steps">
+          <li class="panel">
+            <h4>Preparar las fotos</h4>
+            <div class="example-photos">
+              <figure><img src="media/textura-suelo.webp" alt="" width="1200" height="400" loading="lazy"><figcaption>Foto A</figcaption></figure>
+              <figure><img src="media/textura-suelo.webp" alt="" width="1200" height="400" loading="lazy"><figcaption>Foto B</figcaption></figure>
+              <figure><img src="media/textura-suelo.webp" alt="" width="1200" height="400" loading="lazy"><figcaption>Foto C</figcaption></figure>
+            </div>
+            <p>Las tres ilustraciones representan fotos con el mismo <code>sample_id</code>. Antes de predecir, se aplica la orientación EXIF y se redimensionan a 224 × 224 px.</p>
+          </li>
+          <li class="panel">
+            <h4>Predecir por foto</h4>
+            <p>ResNet18 con ajuste de <code>layer4</code> estima 11 porcentajes acumulados por foto. Aquí se muestran tres diámetros.</p>
+            <div class="table-box" tabindex="0" role="region" aria-label="Predicciones ilustrativas por foto">
+              <table>
+                <thead><tr><th scope="col">Foto</th><th scope="col" class="num">0.2 mm</th><th scope="col" class="num">2 mm</th><th scope="col" class="num">200 mm</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">A</th><td class="num">18 %</td><td class="num">57 %</td><td class="num">100 %</td></tr>
+                  <tr><th scope="row">B</th><td class="num">27 %</td><td class="num">63 %</td><td class="num">100 %</td></tr>
+                  <tr><th scope="row">C</th><td class="num">27 %</td><td class="num">78 %</td><td class="num">100 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </li>
+          <li class="panel">
+            <h4>Promediar por suelo</h4>
+            <p>Se promedian las tres predicciones en cada diámetro. Por ejemplo, a 2 mm el promedio de 57 %, 63 % y 78 % es <strong>66 %</strong>.</p>
+            <canvas id="curva-del-ejemplo" role="img" aria-label="Curva acumulada ilustrativa del suelo, con 24 por ciento a 0.2 milímetros, 66 por ciento a 2 milímetros y 100 por ciento a 200 milímetros" hidden></canvas>
+          </li>
+          <li class="panel example-output">
+            <h4>Escribir la fila en <code>submission.csv</code></h4>
+            <p>Se coloca el identificador primero, seguido de los 11 porcentajes en el orden de la plantilla. La fila se valida con las mismas reglas que el archivo de entrega.</p>
+            <pre tabindex="0"><code id="fila-del-ejemplo">sample_id,0.002,0.0063,0.02,0.063,0.2,0.63,2,6.3,20,63,200
+SUELO_EJEMPLO,3,5,8,13,24,44,66,81,91,97,100</code></pre>
+          </li>
+        </ol>
+      </section>
       <details class="archive">
         <summary>Libretas de respaldo del desarrollo inicial</summary>
         <ul>
