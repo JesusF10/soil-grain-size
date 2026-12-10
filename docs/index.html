@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Desarrollo del proyecto Soil Grain Size from Photos: exploración de datos, validación, comparación de modelos y resultados de la competencia.">
-  <meta name="theme-color" content="#f8f5ee">
+  <meta name="theme-color" content="#111216">
   <title>Granulometría a partir de fotos · Desarrollo del proyecto</title>
   <link rel="stylesheet" href="guia.css">
   <script src="guia.js" defer></script>
@@ -23,29 +23,32 @@
       </nav>
       <a class="repo-link" href="https://github.com/JesusF10/soil-grain-size">GitHub <span aria-hidden="true">↗</span></a>
     </div>
+    <div class="reading-progress" aria-hidden="true"></div>
   </header>
 
-  <main id="contenido">
-    <section class="shell hero" id="inicio" aria-labelledby="titulo">
-      <div class="hero-copy">
-        <a class="section-label" href="https://www.kaggle.com/competitions/soil-grain-size-from-photos/">Competencia de Kaggle <span aria-hidden="true">↗</span></a>
-        <h1 id="titulo">Granulometría<br>a partir de <em>fotos</em></h1>
-        <p>Estimamos la distribución de tamaños de partículas de un suelo a partir de fotografías. Comparamos Ridge y ResNet18 con el mismo protocolo y generamos una curva por muestra de prueba.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#libretas">Ver el desarrollo <span aria-hidden="true">↓</span></a>
-          <a class="button secondary" href="#resultados">Ver resultados</a>
+  <main id="contenido" tabindex="-1">
+    <section class="hero-section" id="inicio" aria-labelledby="titulo">
+      <div class="shell hero">
+        <div class="hero-copy">
+          <a class="section-label" href="https://www.kaggle.com/competitions/soil-grain-size-from-photos/">Competencia de Kaggle <span aria-hidden="true">↗</span></a>
+          <h1 id="titulo">Granulometría<br>a partir de <em>fotos</em></h1>
+          <p>Estimamos la distribución de tamaños de partículas de un suelo a partir de fotografías. Comparamos Ridge y ResNet18 con el mismo protocolo y generamos una curva por muestra de prueba.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#libretas">Ver el desarrollo <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#resultados">Ver resultados</a>
+          </div>
         </div>
+        <figure class="hero-figure">
+          <!-- ImageGen prompt: Photorealistic editorial macro photograph for the header of a university geotechnical study guide. Very wide horizontal composition, filled edge to edge by the surface of a natural dry soil sample on a lab tray, with cohesive pale sand, ochre granules and scattered dark angular small gravel, visible variation from fine grains to coarse particles. Top-down camera, soft low-angle raking light to bring out real grain textures, earthy rusty terracotta and sand palette with a few deep charcoal pebbles. The lower right has the most distinct gravel. Documentary and tactile, no hands, no plants, no instruments, no borders, no text, no marks, no logos. It is a decorative illustration, not a scientific figure or a competition photo. -->
+          <img src="media/textura-suelo.webp" alt="Ilustración de suelo seco con arena fina y fragmentos angulosos de grava" width="1200" height="400" fetchpriority="high">
+          <figcaption>Textura de suelo · Ilustración generada con IA</figcaption>
+        </figure>
+        <dl class="hero-stats">
+          <div><dt>Suelos etiquetados</dt><dd>24</dd></div>
+          <div><dt>Suelos de prueba</dt><dd>10</dd></div>
+          <div><dt>Diámetros por curva</dt><dd>11</dd></div>
+        </dl>
       </div>
-      <figure class="hero-figure">
-        <!-- ImageGen prompt: Photorealistic editorial macro photograph for the header of a university geotechnical study guide. Very wide horizontal composition, filled edge to edge by the surface of a natural dry soil sample on a lab tray, with cohesive pale sand, ochre granules and scattered dark angular small gravel, visible variation from fine grains to coarse particles. Top-down camera, soft low-angle raking light to bring out real grain textures, earthy rusty terracotta and sand palette with a few deep charcoal pebbles. The lower right has the most distinct gravel. Documentary and tactile, no hands, no plants, no instruments, no borders, no text, no marks, no logos. It is a decorative illustration, not a scientific figure or a competition photo. -->
-        <img src="media/textura-suelo.webp" alt="Ilustración de suelo seco con arena fina y fragmentos angulosos de grava" width="1200" height="400" fetchpriority="high">
-        <figcaption>Textura de suelo · Ilustración generada con IA</figcaption>
-      </figure>
-      <dl class="hero-stats">
-        <div><dt>Suelos etiquetados</dt><dd>24</dd></div>
-        <div><dt>Suelos de prueba</dt><dd>10</dd></div>
-        <div><dt>Diámetros por curva</dt><dd>11</dd></div>
-      </dl>
     </section>
 
     <section class="shell chapter" id="problema" aria-labelledby="problema-titulo">
@@ -305,16 +308,43 @@
             <strong class="outcome-value">15.1367</strong>
             <p>puntos menos de EMD local frente a Ridge, con las mismas cinco particiones.</p>
           </article>
-          <div class="table-box" tabindex="0" role="region" aria-label="Comparación de puntuaciones locales y públicas en Kaggle">
-            <table>
-              <caption>Validación local y resultados públicos</caption>
-              <thead><tr><th scope="col">Modelo</th><th scope="col" class="num">EMD local ↓</th><th scope="col" class="num">Kaggle pública ↓</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Ridge</th><td class="num">57.1004</td><td class="num">73.74679</td></tr>
-                <tr><th scope="row">ResNet18 <code>layer4</code></th><td class="num"><strong>41.9637</strong></td><td class="num"><strong>71.35592</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
+          <figure class="panel result-compare" id="comparacion-resultados">
+            <figcaption class="comparison-heading">
+              <h3>Ridge y ResNet18</h3>
+              <span>EMD · Menor es mejor</span>
+            </figcaption>
+            <fieldset class="segmented" id="opciones-resultados" hidden>
+              <legend class="sr-only">Conjunto de evaluación</legend>
+              <label><input type="radio" name="resultado" value="local" checked><span>Validación local</span></label>
+              <label><input type="radio" name="resultado" value="publico"><span>Kaggle público</span></label>
+            </fieldset>
+            <div id="grafica-resultados" hidden>
+              <ul class="comparison-bars">
+                <li data-model="ridge">
+                  <span class="comparison-name">Ridge</span><span class="result-score"></span>
+                  <span class="track" aria-hidden="true"><i></i></span>
+                </li>
+                <li data-model="resnet" class="chosen">
+                  <span class="comparison-name">ResNet18 <code>layer4</code></span><span class="result-score"></span>
+                  <span class="track" aria-hidden="true"><i></i></span>
+                </li>
+              </ul>
+              <div class="comparison-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+              <p class="sr-only" id="resumen-comparacion" aria-live="polite"></p>
+            </div>
+            <details class="comparison-table" open>
+              <summary>Ver la tabla de puntuaciones</summary>
+              <div class="table-box" tabindex="0" role="region" aria-label="Comparación de puntuaciones locales y públicas en Kaggle">
+                <table>
+                  <thead><tr><th scope="col">Modelo</th><th scope="col" class="num">EMD local ↓</th><th scope="col" class="num">Kaggle pública ↓</th></tr></thead>
+                  <tbody>
+                    <tr data-model="ridge"><th scope="row">Ridge</th><td class="num" data-series="local">57.1004</td><td class="num" data-series="publico">73.74679</td></tr>
+                    <tr data-model="resnet"><th scope="row">ResNet18 <code>layer4</code></th><td class="num" data-series="local"><strong>41.9637</strong></td><td class="num" data-series="publico"><strong>71.35592</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </figure>
         </div>
         <div class="two-up results-context">
           <article class="panel">

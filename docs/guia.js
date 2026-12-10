@@ -11,6 +11,8 @@ const canvas = document.querySelector("#curvas-emd");
 const options = document.querySelector("#opciones-emd");
 const score = document.querySelector("#valor-emd");
 const context = canvas.getContext("2d");
+const palette = getComputedStyle(document.documentElement);
+const color = (name) => palette.getPropertyValue(name).trim();
 const formatScore = new Intl.NumberFormat("es-MX", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -44,7 +46,7 @@ function drawChart() {
   const selected = options.querySelector("input:checked");
   const curve = predictions[selected.value];
   const result = formatScore.format(earthMoverDistance(curve));
-  score.value = `EMD ${result}`;
+  if (score.value !== `EMD ${result}`) score.value = `EMD ${result}`;
   canvas.setAttribute(
     "aria-label",
     `Curvas acumuladas por diámetro. ${selected.nextElementSibling.textContent}, EMD ${result}. Las áreas sombreadas representan el error por intervalo.`,
@@ -65,14 +67,14 @@ function drawChart() {
   const x = (value) => left + ((Math.log10(value) - start) / range) * (right - left);
   const y = (value) => bottom - (value / 100) * (bottom - top);
 
-  context.font = "11px system-ui, sans-serif";
-  context.fillStyle = "#59564c";
+  context.font = "12px Geist, system-ui, sans-serif";
+  context.fillStyle = color("--muted");
   context.textAlign = "left";
   context.fillText("Masa acumulada (%)", left, 14);
   context.textAlign = "right";
   for (const tick of [0, 25, 50, 75, 100]) {
     const position = y(tick);
-    context.strokeStyle = "#ded5c7";
+    context.strokeStyle = color("--line");
     context.beginPath();
     context.moveTo(left, position);
     context.lineTo(right, position);
@@ -85,7 +87,7 @@ function drawChart() {
   }
   context.fillText("Diámetro (mm, escala logarítmica)", (left + right) / 2, height - 6);
 
-  context.fillStyle = "#893b2930";
+  context.fillStyle = color("--plot-fill");
   for (let index = 0; index < diameters.length - 1; index++) {
     const startX = x(diameters[index]);
     const realY = y(observed[index]);
@@ -97,8 +99,8 @@ function drawChart() {
       Math.abs(realY - predictedY),
     );
   }
-  drawCurve(observed, x, y, "#3e5443", []);
-  drawCurve(curve, x, y, "#893b29", [5, 3]);
+  drawCurve(observed, x, y, color("--ink"), []);
+  drawCurve(curve, x, y, color("--accent"), [5, 3]);
 }
 
 if (context) {
@@ -107,7 +109,115 @@ if (context) {
   document.querySelector("#leyenda-emd").hidden = false;
   options.addEventListener("change", drawChart);
   new ResizeObserver(drawChart).observe(canvas);
+  document.fonts.ready.then(drawChart);
   drawChart();
+}
+
+const resultOptions = document.querySelector("#opciones-resultados");
+const resultChart = document.querySelector("#grafica-resultados");
+const resultTable = document.querySelector(".comparison-table");
+const resultSummary = document.querySelector("#resumen-comparacion");
+
+function updateResults() {
+  const selection = resultOptions.querySelector("input:checked");
+  const scores = [];
+
+  for (const model of resultChart.querySelectorAll("[data-model]")) {
+    const cell = resultTable.querySelector(
+      `[data-model="${model.dataset.model}"] [data-series="${selection.value}"]`,
+    );
+    const value = cell.textContent.trim();
+    const name = model.querySelector(".comparison-name").textContent.trim();
+    model.querySelector(".result-score").textContent = value;
+    model.querySelector(".track").style.setProperty("--fill", `${value}%`);
+    scores.push(`${name}, ${value}`);
+  }
+
+  resultSummary.textContent = `${selection.nextElementSibling.textContent}. EMD. ${scores.join(". ")}.`;
+}
+
+resultOptions.hidden = false;
+resultChart.hidden = false;
+resultTable.open = false;
+resultOptions.addEventListener("change", updateResults);
+updateResults();
+
+const header = document.querySelector(".topbar");
+const readingProgress = document.querySelector(".reading-progress");
+const sections = Array.from(header.querySelectorAll("nav a"), (link) => ({
+  link,
+  section: document.querySelector(link.hash),
+}));
+let navigationFrame = 0;
+
+function updateNavigation() {
+  navigationFrame = 0;
+  const headerHeight = header.offsetHeight;
+  const current = sections.findLast(
+    ({ section }) => section.getBoundingClientRect().top <= headerHeight + 28,
+  );
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const fraction = scrollable > 0 ? window.scrollY / scrollable : 0;
+  readingProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, fraction))})`;
+
+  for (const item of sections) {
+    if (item === current) item.link.setAttribute("aria-current", "location");
+    else item.link.removeAttribute("aria-current");
+  }
+}
+
+function scheduleNavigation() {
+  if (!navigationFrame) navigationFrame = window.requestAnimationFrame(updateNavigation);
+}
+
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
+  scheduleNavigation();
+}).observe(header);
+new ResizeObserver(scheduleNavigation).observe(document.querySelector("main"));
+window.addEventListener("scroll", scheduleNavigation, { passive: true });
+scheduleNavigation();
+
+for (const block of document.querySelectorAll(".module-details pre")) {
+  const code = block.querySelector("code");
+  const container = document.createElement("div");
+  const toolbar = document.createElement("div");
+  const button = document.createElement("button");
+  const status = document.createElement("span");
+  let feedbackTimer;
+
+  container.className = "code-window";
+  toolbar.className = "code-toolbar";
+  button.className = "copy-button";
+  button.type = "button";
+  button.textContent = "Copiar código";
+  status.className = "sr-only";
+  status.setAttribute("role", "status");
+  toolbar.append(button, status);
+  block.before(container);
+  container.append(toolbar, block);
+
+  button.addEventListener("click", async () => {
+    window.clearTimeout(feedbackTimer);
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copiado";
+      button.dataset.copied = "";
+      status.textContent = "Código copiado al portapapeles.";
+    } catch {
+      const range = document.createRange();
+      const selection = window.getSelection();
+      range.selectNodeContents(code);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "Seleccionado";
+      status.textContent = "Código seleccionado para copiar.";
+    }
+    feedbackTimer = window.setTimeout(() => {
+      button.textContent = "Copiar código";
+      delete button.dataset.copied;
+    }, 2200);
+  });
 }
 
 function openLinkedModule() {
