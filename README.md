@@ -148,15 +148,30 @@ fotos de prueba tomó 12.4 s.
 ## 6. El resultado
 
 La libreta 04 generó `submission.csv` con los 10 suelos de prueba y las 11
-columnas objetivo en el orden de la plantilla. El ajuste final está registrado
-como experimento 9 y se apoya en la EMD local de **41.9637 por suelo** del
-experimento 8. El CSV validado de Ridge queda como respaldo local en
-`datos/procesado/entrega_ridge/`. La puntuación de Kaggle, la posición y
-las capturas aún están pendientes de un envío autorizado.
+columnas objetivo en el orden de la plantilla. Las puntuaciones públicas y
+privadas de ambos envíos fueron confirmadas por el usuario.
+
+| Modelo | Experimento de validación / ajuste final | EMD local por suelo ↓ | EMD pública de Kaggle ↓ | EMD privada de Kaggle ↓ |
+| --- | --- | ---: | ---: | ---: |
+| Ridge con ResNet18 congelada | 6 / 7 | 57.1004 | 73.74679 | **66.39259** |
+| ResNet18 con ajuste de `layer4` | 8 / 9 | **41.9637** | **71.35592** | 66.92206 |
+
+`layer4` mejoró **15.1367** puntos de EMD en validación local y **2.39087**
+puntos en la tabla pública. En la tabla privada, **Ridge obtuvo 0.52947
+puntos menos**. El orden de los modelos cambió entre los dos subconjuntos de
+prueba. Esto limita lo que podemos inferir de la tabla pública y de nuestra
+validación local, que usa suelos y cámaras distintos a los de prueba.
+
+La EMD local se usó para elegir el modelo de la libreta 04. El CSV validado de
+Ridge queda como respaldo local en `datos/procesado/entrega_ridge/`.
+La posición equivalente, el número de equipos y las capturas siguen pendientes.
 
 ## 7. Qué haríamos con más tiempo
 
-Pendiente de los resultados y las limitaciones observadas durante el proyecto.
+Ampliaríamos el conjunto de suelos etiquetados y fotografiaríamos los mismos
+suelos con varias cámaras y una referencia de escala. Así podríamos evaluar
+Ridge y ResNet18 en suelos y cámaras no vistos, y medir si calibrar la escala
+mejora las predicciones.
 
 ## 8. Equipo y uso de IA
 
